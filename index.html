@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>30-Day Code Mastery</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Fira+Code:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #2a2a3a;
+    --accent: #00ff88;
+    --accent2: #ff6b35;
+    --accent3: #7c3aed;
+    --text: #e8e8f0;
+    --muted: #6b6b85;
+    --highlight: #ffd60a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Fira Code', monospace;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* Grid background */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(0,255,136,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,136,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 80px 0 60px;
+    position: relative;
+  }
+
+  .hero-label {
+    font-family: 'Fira Code', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hero-label::before {
+    content: '';
+    width: 40px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(42px, 8vw, 80px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -2px;
+    margin-bottom: 24px;
+  }
+
+  h1 .line1 { color: var(--text); }
+  h1 .line2 { 
+    color: transparent;
+    -webkit-text-stroke: 1px var(--accent);
+  }
+  h1 .line3 { color: var(--accent); }
+
+  .hero-sub {
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 480px;
+    margin-bottom: 40px;
+    line-height: 1.8;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    margin-bottom: 60px;
+  }
+
+  .stat {
+    border-left: 2px solid var(--accent);
+    padding-left: 16px;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* NAV TABS */
+  .nav {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 48px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    padding-bottom: 0;
+  }
+
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Fira Code', monospace;
+    font-size: 12px;
+    padding: 12px 20px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.2s;
+  }
+
+  .nav-btn:hover { color: var(--text); }
+
+  .nav-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* SECTIONS */
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* SECTION HEADERS */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* PHASE CARDS - 30 day plan */
+  .phase {
+    margin-bottom: 32px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .phase-header {
+    background: var(--card);
+    padding: 20px 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+  }
+
+  .phase-header:hover { background: #1c1c2a; }
+
+  .phase-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1;
+    min-width: 60px;
+  }
+
+  .phase-1 .phase-num { color: var(--accent); }
+  .phase-2 .phase-num { color: var(--accent2); }
+  .phase-3 .phase-num { color: var(--accent3); }
+  .phase-4 .phase-num { color: var(--highlight); }
+
+  .phase-info { flex: 1; }
+  .phase-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+
+  .phase-meta {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  .phase-toggle {
+    font-size: 20px;
+    color: var(--muted);
+    margin-top: 8px;
+    transition: transform 0.3s;
+  }
+
+  .phase.open .phase-toggle { transform: rotate(45deg); }
+
+  .phase-body {
+    display: none;
+    padding: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+
+  .phase.open .phase-body { display: block; }
+
+  .day-row {
+    display: grid;
+    grid-template-columns: 80px 1fr 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    align-items: start;
+    transition: background 0.15s;
+  }
+
+  .day-row:last-child { border-bottom: none; }
+  .day-row:hover { background: var(--card); }
+
+  .day-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    padding-top: 2px;
+  }
+
+  .day-topic {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .day-detail {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .day-time {
+    font-size: 11px;
+    color: var(--accent);
+    text-align: right;
+  }
+
+  /* 80/20 BREAKDOWN */
+  .eighty-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  @media (max-width: 600px) { .eighty-grid { grid-template-columns: 1fr; } }
+
+  .concept-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .concept-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .cc-green::before { background: var(--accent); }
+  .cc-orange::before { background: var(--accent2); }
+  .cc-purple::before { background: var(--accent3); }
+  .cc-yellow::before { background: var(--highlight); }
+
+  .cc-rank {
+    font-family: 'Syne', sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    color: var(--border);
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    line-height: 1;
+  }
+
+  .cc-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .cc-why {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+
+  .cc-impact {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .cc-green .cc-impact { color: var(--accent); }
+  .cc-orange .cc-impact { color: var(--accent2); }
+  .cc-purple .cc-impact { color: var(--accent3); }
+  .cc-yellow .cc-impact { color: var(--highlight); }
+
+  .skip-box {
+    background: rgba(255,107,53,0.05);
+    border: 1px solid rgba(255,107,53,0.2);
+    padding: 20px 24px;
+    margin-top: 24px;
+  }
+
+  .skip-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent2);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .skip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .skip-tag {
+    background: rgba(255,107,53,0.1);
+    border: 1px solid rgba(255,107,53,0.2);
+    color: var(--accent2);
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 2px;
+    text-decoration: line-through;
+    opacity: 0.7;
+  }
+
+  /* EXPLAINER */
+  .explainer-block {
+    margin-bottom: 28px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .eb-header {
+    padding: 16px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .eb-icon {
+    font-size: 22px;
+    min-width: 32px;
+  }
+
+  .eb-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .eb-body {
+    padding: 20px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--muted);
+  }
+
+  .eb-body strong { color: var(--text); }
+
+  .analogy-box {
+    background: rgba(0,255,136,0.05);
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    margin: 12px 0;
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  .analogy-label {
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .code-snippet {
+    background: #0d0d14;
+    border: 1px solid var(--border);
+    padding: 14px 18px;
+    margin: 12px 0;
+    font-size: 12px;
+    color: var(--accent);
+    overflow-x: auto;
+    line-height: 1.6;
+  }
+
+  .code-comment { color: var(--muted); }
+  .code-keyword { color: var(--accent3); }
+  .code-string { color: var(--accent2); }
+  .code-value { color: var(--highlight); }
+
+  /* EXERCISES */
+  .exercise {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 20px;
+    margin-bottom: 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .exercise:hover { border-color: var(--accent); }
+
+  .ex-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--border);
+    padding-top: 2px;
+  }
+
+  .ex-difficulty {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 2px;
+  }
+
+  .diff-easy { background: rgba(0,255,136,0.1); color: var(--accent); }
+  .diff-med { background: rgba(255,214,10,0.1); color: var(--highlight); }
+  .diff-hard { background: rgba(255,107,53,0.1); color: var(--accent2); }
+
+  .ex-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  .ex-trains {
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .ex-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* ACCELERATOR */
+  .strategy {
+    margin-bottom: 20px;
+    padding: 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .strategy::after {
+    content: attr(data-num);
+    position: absolute;
+    bottom: -10px;
+    right: 16px;
+    font-family: 'Syne', sans-serif;
+    font-size: 80px;
+    font-weight: 800;
+    color: var(--border);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .st-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .st-subtitle {
+    font-size: 11px;
+    color: var(--accent2);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .st-body {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+    position: relative;
+    z-index: 1;
+  }
+
+  .st-body strong { color: var(--text); }
+
+  .pulse-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 3px 10px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    font-family: 'Syne', sans-serif;
+  }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 80px;
+    padding: 40px 0;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-label">Expert Instructor Mode · Activated</div>
+    <h1>
+      <div class="line1">MASTER</div>
+      <div class="line2">CODING</div>
+      <div class="line3">IN 30 DAYS</div>
+    </h1>
+    <p class="hero-sub">120 minutes/day · 80/20 optimised · Zero fluff.<br>Everything you need, nothing you don't.</p>
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-num">30</div>
+        <div class="stat-label">Days</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">120</div>
+        <div class="stat-label">Mins/Day</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">20%</div>
+        <div class="stat-label">Of Concepts</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">80%</div>
+        <div class="stat-label">Of Results</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVIGATION -->
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showSection('plan', this)">01 · 30-Day Plan</button>
+    <button class="nav-btn" onclick="showSection('eighty', this)">02 · 80/20 Breakdown</button>
+    <button class="nav-btn" onclick="showSection('explainer', this)">03 · Beginner Explainer</button>
+    <button class="nav-btn" onclick="showSection('exercises', this)">04 · 10 Exercises</button>
+    <button class="nav-btn" onclick="showSection('accelerator', this)">05 · Skill Accelerator</button>
+  </nav>
+
+  <!-- SECTION 1: 30-DAY PLAN -->
+  <div id="plan" class="section active">
+    <div class="section-title">30-Day Learning Roadmap</div>
+
+    <!-- Phase 1 -->
+    <div class="phase phase-1 open">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-num">01</div>
+        <div class="phase-info">
+          <div class="phase-name">Foundation — Think Like a Programmer</div>
+          <div class="phase-meta">DAYS 1–7 · Building the mental model</div>
+        </div>
+        <div class="phase-toggle">+</div>
+      </div>
+      <div class="phase-body">
+        <div class="day-row"><span class="day-label">DAY 01</span><div><div class="day-topic">What is code? How computers think</div><div class="day-detail">Variables, data types, print statements</div></div><span class="day-time">60m learn · 60m build</span></div>
+        <div class="day-row"><span class="day-label">DAY 02</span><div><div class="day-topic">Control Flow — If/Else decisions</div><div class="day-detail">Conditionals, comparison operators</div></div><span class="day-time">60m learn · 60m build</span></div>
+        <div class="day-row"><span class="day-label">DAY 03</span><div><div class="day-topic">Loops — Making computers repeat work</div><div class="day-detail">For loops, while loops, iteration patterns</div></div><span class="day-time">50m learn · 70m build</span></div>
+        <div class="day-row"><span class="day-label">DAY 04</span><div><div class="day-topic">Functions — Reusable blocks of logic</div><div class="day-detail">Parameters, return values, scope</div></div><span class="day-time">50m learn · 70m build</span></div>
+        <div class="day-row"><span class="day-label">DAY 05</span><div><div class="day-topic">Lists & Arrays — Storing collections</div><div class="day-detail">Indexing, slicing, common methods</div></div><span class="day-time">50m learn · 70m build</span></div>
+        <div class="day-row"><span class="day-label">DAY 06</span><div><div class="day-topic">Dictionaries / Objects — Key-Value pairs</div><div class="day-detail">Lookup tables, real-world modelling</div></div><span class="day-time">50m learn · 70m build</span></div>
+        <div class="day-row"><span class="day-label">DAY 07</span><div><div class="day-topic">Mini Project #1 — CLI Quiz App</div><div class="day-detail">Combine everything from Week 1</div></div><span class="day-time">20m plan · 100m build</span></div>
+      </div>
+    </div>
+
+    <!-- Phase 2 -->
+    <div class="phase phase-2">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-num">02</div>
+        <div class="phase-info">
+          <div class="phase-name">Core Skills — How Real Code is Written</div>
+          <div class="phase-meta">DAYS 8–16 · Professional patterns</div>
+        </div>
+        <div class="phase-toggle">+</div>
+      </div>
+      <div class="phase-body">
+        <div class="day-row"><span class="day-label">DAY 08</span><div><div class="day-topic">Reading & Writing Files</div><div class="day-detail">Open, read, write, append, CSV basics</div></div><span class="day-time">50m learn · 70m build</span></div>
+        <div class="day-row"><span class="day-label">DAY 09</span><div><div class="day-topic">Error Handling — Writing resilient code</div><div class="day-detail">Try/except, common exceptions, debugging</div></div><span class="day-time">50m learn · 70m build</span></div>
+        <div class="day-row"><span class="day-label">DAY 10</span><div><div class="day-topic">Object-Oriented Programming (OOP) — Part 1</div><div class="day-detail">Classes, objects, attributes, __init__</div></div><span class="day-time">60m learn · 60m build</span></div>
+        <div class="day-row"><span class="day-label">DAY 11</span><div><div class="day-topic">OOP — Part 2</div><div class="day-detail">Methods, inheritance, real-world modelling</div></div><span class="day-time">50m learn · 70m build</span></div>
+        <div class="day-row"><span class="day-label">DAY 12</span><div><div class="day-topic">APIs — Talking to the internet</div><div class="day-detail">HTTP requests, JSON, using an external API</div></div><span class="day-time">50m learn · 70m build</span></div>
+        <div class="day-row"><span class="day-label">DAY 13</span><div><div class="day-topic">Git & Version Control</div><div class="day-detail">init, add, commit, push, branching basics</div></div><span class="day-time">50m learn · 70m build</span></div>
+        <div class="day-row"><span class="day-label">DAY 14</span><div><div class="day-topic">Debugging Masterclass</div><div class="day-detail">Reading stack traces, print debugging, IDE debugger</div></div><span class="day-time">40m learn · 80m debug real bugs</span></div>
+        <div class="day-row"><span class="day-label">DAY 15</span><div><div class="day-topic">Basic Algorithms — Search & Sort</div><div class="day-detail">Linear/binary search, bubble/quick sort intuition</div></div><span class="day-time">60m learn · 60m implement</span></div>
+        <div class="day-row"><span class="day-label">DAY 16</span><div><div class="day-topic">Mini Project #2 — Weather Dashboard</div><div class="day-detail">API + file storage + OOP + error handling</div></div><span class="day-time">20m plan · 100m build</span></div>
+      </div>
+    </div>
+
+    <!-- Phase 3 -->
+    <div class="phase phase-3">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-num">03</div>
+        <div class="phase-info">
+          <div class="phase-name">Applied — Build Real Things</div>
+          <div class="phase-meta">DAYS 17–24 · Web + Data + Automation</div>
+        </div>
+        <div class="phase-toggle">+</div>
+      </div>
+      <div class="phase-body">
+        <div class="day-row"><span class="day-label">DAY 17</span><div><div class="day-topic">HTML & CSS Crash Course</div><div class="day-detail">Structure, styling, the browser mental model</div></div><span class="day-time">50m learn · 70m build</span></div>
+        <div class="day-row"><span class="day-label">DAY 18</span><div><div class="day-topic">JavaScript Essentials</div><div class="day-detail">DOM, events, dynamic pages</div></div><span class="day-time">60m learn · 60m build</span></div>
+        <div class="day-row"><span class="day-label">DAY 19</span><div><div class="day-topic">Databases 101 — SQL</div><div class="day-detail">SELECT, INSERT, UPDATE, DELETE, joins</div></div><span class="day-time">60m learn · 60m build</span></div>
+        <div class="day-row"><span class="day-label">DAY 20</span><div><div class="day-topic">Web Frameworks — Flask or Node basics</div><div class="day-detail">Routes, requests, serving data</div></div><span class="day-time">50m learn · 70m build</span></div>
+        <div class="day-row"><span class="day-label">DAY 21</span><div><div class="day-topic">Automation — Scripting real tasks</div><div class="day-detail">Scraping, file automation, scheduling</div></div><span class="day-time">40m learn · 80m automate something real</span></div>
+        <div class="day-row"><span class="day-label">DAY 22</span><div><div class="day-topic">Data with Pandas & Visualisation</div><div class="day-detail">DataFrames, groupby, matplotlib basics</div></div><span class="day-time">50m learn · 70m analyse a dataset</span></div>
+        <div class="day-row"><span class="day-label">DAY 23</span><div><div class="day-topic">Deployment — Getting code on the internet</div><div class="day-detail">GitHub Pages, Render, environment variables</div></div><span class="day-time">50m learn · 70m deploy</span></div>
+        <div class="day-row"><span class="day-label">DAY 24</span><div><div class="day-topic">Mini Project #3 — Full-Stack Link Saver App</div><div class="day-detail">Backend + DB + Frontend + deployed live</div></div><span class="day-time">20m plan · 100m build</span></div>
+      </div>
+    </div>
+
+    <!-- Phase 4 -->
+    <div class="phase phase-4">
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-num">04</div>
+        <div class="phase-info">
+          <div class="phase-name">Mastery Sprint — Capstone & Polish</div>
+          <div class="phase-meta">DAYS 25–30 · Portfolio-ready level</div>
+        </div>
+        <div class="phase-toggle">+</div>
+      </div>
+      <div class="phase-body">
+        <div class="day-row"><span class="day-label">DAY 25</span><div><div class="day-topic">Code Quality & Clean Code</div><div class="day-detail">Naming, refactoring, DRY principle, code reviews</div></div><span class="day-time">40m learn · 80m refactor old projects</span></div>
+        <div class="day-row"><span class="day-label">DAY 26</span><div><div class="day-topic">Testing — Write code that tests your code</div><div class="day-detail">Unit tests, pytest/jest basics, test-first thinking</div></div><span class="day-time">50m learn · 70m write tests</span></div>
+        <div class="day-row"><span class="day-label">DAY 27</span><div><div class="day-topic">Performance & Optimisation</div><div class="day-detail">Big O intuition, profiling, common bottlenecks</div></div><span class="day-time">60m learn · 60m optimise</span></div>
+        <div class="day-row"><span class="day-label">DAY 28</span><div><div class="day-topic">Capstone Project — Day 1</div><div class="day-detail">Plan + scaffold your best project yet</div></div><span class="day-time">30m plan · 90m build</span></div>
+        <div class="day-row"><span class="day-label">DAY 29</span><div><div class="day-topic">Capstone Project — Day 2</div><div class="day-detail">Build, debug, polish</div></div><span class="day-time">120m build</span></div>
+        <div class="day-row"><span class="day-label">DAY 30</span><div><div class="day-topic">Ship & Reflect</div><div class="day-detail">Deploy capstone, write README, plan your next 30 days</div></div><span class="day-time">60m ship · 60m reflect</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: 80/20 -->
+  <div id="eighty" class="section">
+    <div class="section-title">The 20% That Delivers 80% of Results</div>
+
+    <div class="eighty-grid">
+      <div class="concept-card cc-green">
+        <div class="cc-rank">01</div>
+        <div class="cc-title">Variables, Types & Functions</div>
+        <div class="cc-why">Every single program ever written uses these. Master this trio and you can read and reason about 80% of any codebase. Functions are how you package intelligence and reuse it.</div>
+        <div class="cc-impact">↑ Highest leverage concept</div>
+      </div>
+      <div class="concept-card cc-orange">
+        <div class="cc-rank">02</div>
+        <div class="cc-title">Loops & Conditionals</div>
+        <div class="cc-why">These are the engine of logic. Almost every real-world problem reduces to "do this for each item" or "do this if that." This is where thinking like a machine begins.</div>
+        <div class="cc-impact">↑ Core logic foundation</div>
+      </div>
+      <div class="concept-card cc-purple">
+        <div class="cc-rank">03</div>
+        <div class="cc-title">Data Structures (Lists + Dicts)</div>
+        <div class="cc-why">Real code is mostly moving, transforming, and storing data. Lists and dictionaries handle 90% of data tasks. Master these and interviews, jobs, and projects all get easier.</div>
+        <div class="cc-impact">↑ Data manipulation power</div>
+      </div>
+      <div class="concept-card cc-yellow">
+        <div class="cc-rank">04</div>
+        <div class="cc-title">APIs & HTTP</div>
+        <div class="cc-why">The modern internet is APIs. Every app you build will consume or produce one. Knowing how to send a request and handle a response unlocks infinite capability instantly.</div>
+        <div class="cc-impact">↑ Connects to the real world</div>
+      </div>
+      <div class="concept-card cc-green">
+        <div class="cc-rank">05</div>
+        <div class="cc-title">Git Version Control</div>
+        <div class="cc-why">Every professional developer uses Git daily. You cannot collaborate, deploy, or recover from mistakes without it. 10 commands cover 95% of real usage.</div>
+        <div class="cc-impact">↑ Professional essential</div>
+      </div>
+      <div class="concept-card cc-orange">
+        <div class="cc-rank">06</div>
+        <div class="cc-title">Debugging Mindset</div>
+        <div class="cc-why">Coding is 50% writing, 50% fixing. Developers who debug fast grow 3x faster. Reading errors as information (not failure) is the single biggest mindset shift in coding.</div>
+        <div class="cc-impact">↑ Speed multiplier</div>
+      </div>
+      <div class="concept-card cc-purple">
+        <div class="cc-rank">07</div>
+        <div class="cc-title">OOP Basics (Classes)</div>
+        <div class="cc-why">Most real codebases use objects. You don't need deep mastery — just enough to read, write, and extend classes. This unlocks frameworks, libraries, and team code.</div>
+        <div class="cc-impact">↑ Framework readability</div>
+      </div>
+      <div class="concept-card cc-yellow">
+        <div class="cc-rank">08</div>
+        <div class="cc-title">SQL Fundamentals</div>
+        <div class="cc-why">Every app needs a database. SELECT, INSERT, UPDATE, DELETE + basic joins handles 90% of real queries. This skill alone qualifies you for dozens of job roles.</div>
+        <div class="cc-impact">↑ Data layer mastery</div>
+      </div>
+    </div>
+
+    <div class="skip-box">
+      <div class="skip-title">⚠ Skip These (For Now) — Low ROI for Beginners</div>
+      <div class="skip-list">
+        <span class="skip-tag">Recursion depth</span>
+        <span class="skip-tag">Bitwise operators</span>
+        <span class="skip-tag">Design patterns (GoF)</span>
+        <span class="skip-tag">Memory management</span>
+        <span class="skip-tag">Compilers / parsers</span>
+        <span class="skip-tag">Assembly language</span>
+        <span class="skip-tag">Abstract data types</span>
+        <span class="skip-tag">Monads / category theory</span>
+        <span class="skip-tag">Advanced graph theory</span>
+        <span class="skip-tag">Metaprogramming</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: EXPLAINER -->
+  <div id="explainer" class="section">
+    <div class="section-title">Coding Explained From Zero</div>
+
+    <div class="explainer-block">
+      <div class="eb-header">
+        <div class="eb-icon">🧠</div>
+        <div class="eb-title">What is coding, really?</div>
+      </div>
+      <div class="eb-body">
+        Coding is simply <strong>giving instructions to a computer</strong> in a language it understands. That's it. Computers are incredibly fast but also incredibly literal — they do exactly what you say, nothing more.
+        <div class="analogy-box">
+          <div class="analogy-label">Real-world analogy</div>
+          Think of a computer like a new employee on their first day. They're fast and tireless but have zero common sense. If you say "make coffee," they'll stare blankly. But if you say "fill kettle with 500ml water, boil it, add 1 spoon of grounds, pour slowly" — perfect cup, every time.
+        </div>
+        Code is just that level of specificity, written in a structured language.
+      </div>
+    </div>
+
+    <div class="explainer-block">
+      <div class="eb-header">
+        <div class="eb-icon">📦</div>
+        <div class="eb-title">Step 1: Variables — Labelled boxes</div>
+      </div>
+      <div class="eb-body">
+        A <strong>variable</strong> is like a labelled box where you store a piece of information. You name the box, put something in it, and refer to it by name later.
+        <div class="code-snippet">
+<span class="code-keyword">name</span> = <span class="code-string">"Alex"</span>          <span class="code-comment"># A box called "name" holding "Alex"</span>
+<span class="code-keyword">age</span> = <span class="code-value">28</span>              <span class="code-comment"># A box called "age" holding 28</span>
+<span class="code-keyword">is_student</span> = <span class="code-value">True</span>    <span class="code-comment"># A box holding True or False</span>
+        </div>
+        Whenever you need that information, just call the box name. The computer fetches what's inside.
+      </div>
+    </div>
+
+    <div class="explainer-block">
+      <div class="eb-header">
+        <div class="eb-icon">🚦</div>
+        <div class="eb-title">Step 2: If/Else — Making decisions</div>
+      </div>
+      <div class="eb-body">
+        Computers make decisions the same way we do — by checking conditions. <strong>If</strong> something is true, do this. <strong>Otherwise</strong>, do that.
+        <div class="analogy-box">
+          <div class="analogy-label">Real-world analogy</div>
+          If it's raining, take an umbrella. Else, wear sunglasses. Same logic, just written for a machine.
+        </div>
+        <div class="code-snippet">
+<span class="code-keyword">if</span> age >= <span class="code-value">18</span>:
+    print(<span class="code-string">"You can vote"</span>)
+<span class="code-keyword">else</span>:
+    print(<span class="code-string">"Too young"</span>)
+        </div>
+      </div>
+    </div>
+
+    <div class="explainer-block">
+      <div class="eb-header">
+        <div class="eb-icon">🔁</div>
+        <div class="eb-title">Step 3: Loops — Doing things repeatedly</div>
+      </div>
+      <div class="eb-body">
+        Why write the same instruction 100 times when you can write it once and say "repeat 100 times"? That's a loop. Computers are best at repetition — use them for it.
+        <div class="code-snippet">
+<span class="code-keyword">for</span> number <span class="code-keyword">in</span> [<span class="code-value">1</span>, <span class="code-value">2</span>, <span class="code-value">3</span>, <span class="code-value">4</span>, <span class="code-value">5</span>]:
+    print(number * number)
+<span class="code-comment"># Prints: 1, 4, 9, 16, 25</span>
+<span class="code-comment"># One instruction, five results</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="explainer-block">
+      <div class="eb-header">
+        <div class="eb-icon">⚙️</div>
+        <div class="eb-title">Step 4: Functions — Packaged instructions</div>
+      </div>
+      <div class="eb-body">
+        A function is a <strong>named recipe</strong> you write once and use forever. Give it some ingredients (inputs), it runs your instructions, and returns a result.
+        <div class="analogy-box">
+          <div class="analogy-label">Real-world analogy</div>
+          Think of a microwave. You don't rewire it every time you use it. You press "3 minutes, high power" and it runs. A function is that saved, reusable set of steps.
+        </div>
+        <div class="code-snippet">
+<span class="code-keyword">def</span> greet(person_name):
+    message = <span class="code-string">"Hello, "</span> + person_name + <span class="code-string">"!"</span>
+    <span class="code-keyword">return</span> message
+
+greet(<span class="code-string">"Alex"</span>)   <span class="code-comment"># → "Hello, Alex!"</span>
+greet(<span class="code-string">"Maria"</span>)  <span class="code-comment"># → "Hello, Maria!"</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="explainer-block">
+      <div class="eb-header">
+        <div class="eb-icon">🎯</div>
+        <div class="eb-title">The Big Picture — How it all connects</div>
+      </div>
+      <div class="eb-body">
+        Every program ever written — from Instagram to NASA flight software — is just these concepts stacked and combined:
+        <br><br>
+        <strong>Store data</strong> in variables → <strong>Make decisions</strong> with if/else → <strong>Repeat work</strong> with loops → <strong>Package logic</strong> in functions → <strong>Organise complexity</strong> with classes → <strong>Connect to the world</strong> with APIs.
+        <div class="analogy-box">
+          <div class="analogy-label">The hard truth</div>
+          You don't need to learn everything. You need to learn these 6 things deeply, then practice building real things. The rest reveals itself naturally as you need it.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: EXERCISES -->
+  <div id="exercises" class="section">
+    <div class="section-title">10 Practical Exercises · Easiest → Hardest</div>
+
+    <div class="exercise">
+      <div class="ex-num">01</div>
+      <div>
+        <span class="ex-difficulty diff-easy">Easy</span>
+        <div class="ex-title">Personal Info Printer</div>
+        <div class="ex-trains">TRAINS → Variables, data types, print formatting</div>
+        <div class="ex-desc">Create variables for your name, age, city, and favourite hobby. Print a formatted paragraph using all of them. Then change one variable and see how the output changes. Trains your first muscle: storing and using information.</div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-num">02</div>
+      <div>
+        <span class="ex-difficulty diff-easy">Easy</span>
+        <div class="ex-title">Number Classifier</div>
+        <div class="ex-trains">TRAINS → Conditionals, comparison logic, user input</div>
+        <div class="ex-desc">Ask the user to enter any number. Print whether it's positive, negative, or zero. Then extend it: is it even or odd? Greater than 100? This builds the decision-making muscle that runs through all code.</div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-num">03</div>
+      <div>
+        <span class="ex-difficulty diff-easy">Easy</span>
+        <div class="ex-title">Times Table Generator</div>
+        <div class="ex-trains">TRAINS → For loops, multiplication, output formatting</div>
+        <div class="ex-desc">Ask for a number and print its full times table (1–12). Then modify it to print ALL times tables from 1–10 using a nested loop. This is your loop muscle — once you nail loops, repetitive tasks become trivial.</div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-num">04</div>
+      <div>
+        <span class="ex-difficulty diff-easy">Easy</span>
+        <div class="ex-title">Shopping List Manager</div>
+        <div class="ex-trains">TRAINS → Lists, list methods, loops over data</div>
+        <div class="ex-desc">Build a CLI app that lets you add items, view all items, and remove items from a shopping list. Use a list to store items and a loop to display them. This is how 80% of apps work at their core — managing collections of data.</div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-num">05</div>
+      <div>
+        <span class="ex-difficulty diff-med">Medium</span>
+        <div class="ex-title">Contact Book</div>
+        <div class="ex-trains">TRAINS → Dictionaries, nested data, search logic</div>
+        <div class="ex-desc">Build a contact book where you store name, phone, and email. Allow adding contacts, looking them up by name, and listing all. Uses dictionaries and trains you to model real-world entities as data — a skill used in every serious application.</div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-num">06</div>
+      <div>
+        <span class="ex-difficulty diff-med">Medium</span>
+        <div class="ex-title">Password Generator</div>
+        <div class="ex-trains">TRAINS → Functions, randomness, string manipulation</div>
+        <div class="ex-desc">Write a function that takes a desired length and generates a random secure password using letters, numbers, and symbols. Add options for including/excluding character types. Drills function design, parameters, and thinking in reusable chunks.</div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-num">07</div>
+      <div>
+        <span class="ex-difficulty diff-med">Medium</span>
+        <div class="ex-title">Expense Tracker with File Storage</div>
+        <div class="ex-trains">TRAINS → File I/O, CSV, data persistence, error handling</div>
+        <div class="ex-desc">Track income and expenses. Save all entries to a CSV file so data persists between runs. Load existing data on startup. Calculate totals and balance. This teaches you persistence — how real apps remember data between sessions.</div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-num">08</div>
+      <div>
+        <span class="ex-difficulty diff-med">Medium</span>
+        <div class="ex-title">Weather CLI using a Live API</div>
+        <div class="ex-trains">TRAINS → APIs, HTTP requests, JSON parsing, error handling</div>
+        <div class="ex-desc">Use the OpenWeatherMap free API to fetch live weather for any city the user types. Display temperature, humidity, and description. Handle errors gracefully (bad city, no internet). This is the exercise that makes beginners feel like real developers.</div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-num">09</div>
+      <div>
+        <span class="ex-difficulty diff-hard">Hard</span>
+        <div class="ex-title">URL Shortener Web App</div>
+        <div class="ex-trains">TRAINS → Web framework, routing, DB, frontend + backend</div>
+        <div class="ex-desc">Build a Flask/Node app where users paste a long URL and get a short one back. Store mappings in a SQLite DB. Serve a simple HTML frontend. Handle redirects. Deploy it. This is your first full-stack app — every skill you've learned converges here.</div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="ex-num">10</div>
+      <div>
+        <span class="ex-difficulty diff-hard">Hard</span>
+        <div class="ex-title">Automated Data Report Generator</div>
+        <div class="ex-trains">TRAINS → Data analysis, automation, scheduling, output generation</div>
+        <div class="ex-desc">Take a CSV of data (sales, habits, anything real to you). Automatically calculate stats, generate charts, and email yourself or save an HTML report. Schedule it to run daily. This is automation + data + real-world impact — the trifecta that makes code valuable at work.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: ACCELERATOR -->
+  <div id="accelerator" class="section">
+    <div class="section-title">World-Class Mentor · Unconventional Strategies</div>
+
+    <div class="pulse-badge">🔥 Most people never discover these</div>
+
+    <div class="strategy" data-num="1">
+      <div class="st-title">The "Steal and Modify" Method</div>
+      <div class="st-subtitle">Unconventional · 3x Speed Gain</div>
+      <div class="st-body">
+        Don't start projects from scratch. <strong>Find working code, run it, break it deliberately, then fix it.</strong> Modify one variable. Change one function. Add one feature. This reverse-engineering approach builds intuition 3x faster than tutorials because you're working with real code under real constraints, not toy examples. Every senior developer I know learned this way. Your ego will resist it — do it anyway.
+      </div>
+    </div>
+
+    <div class="strategy" data-num="2">
+      <div class="st-title">Rubber Duck + Voice Memo Loop</div>
+      <div class="st-subtitle">Cognitive · Accelerates Debugging</div>
+      <div class="st-body">
+        Before asking anyone for help, <strong>record a voice memo explaining your bug out loud.</strong> Pretend you're explaining it to a rubber duck. 60% of the time you'll solve it before you finish the sentence. The other 40%: you now have the clearest possible question to ask. This forces your brain from "execution mode" into "reasoning mode." Bugs that stump you for hours vanish in minutes. Most developers never do this and stay stuck 3x longer than necessary.
+      </div>
+    </div>
+
+    <div class="strategy" data-num="3">
+      <div class="st-title">Build Ugly First, Then Refactor</div>
+      <div class="st-subtitle">Mental Model · Kills Perfectionism</div>
+      <div class="st-body">
+        <strong>Permit yourself to write terrible code.</strong> Spaghetti, copy-paste, hardcoded values — all of it. Get it working first, then refactor. Beginners fail by trying to write clean code before they understand what the code needs to do. Working ugly code teaches you what clean code should look like. Perfectionism at the start is the #1 reason beginners quit. Write the mess. Fix it after.
+      </div>
+    </div>
+
+    <div class="strategy" data-num="4">
+      <div class="st-title">The "What Would Happen If" Game</div>
+      <div class="st-subtitle">Intuition Builder · Used by Senior Engineers</div>
+      <div class="st-body">
+        After every lesson, <strong>deliberately break the code in 3 different ways.</strong> Delete a colon. Pass the wrong type. Call a function that doesn't exist. Then read the error message carefully. Within 2 weeks, you'll recognise every common error on sight. Seniors don't debug slowly because they're smarter — they've seen every error a thousand times. Compress that experience deliberately. This single habit will make you diagnostic in weeks, not years.
+      </div>
+    </div>
+
+    <div class="strategy" data-num="5">
+      <div class="st-title">Code to Solve YOUR Problems</div>
+      <div class="st-subtitle">Motivation Engine · Sustainable Mastery</div>
+      <div class="st-body">
+        <strong>Ignore example projects that don't matter to you.</strong> Build a tool that tracks something you actually care about — your gym progress, your finances, your reading list. The emotional investment in the output drives you to push past confusion. Motivation is not a personality trait, it's a design choice. You will sit with a bug for 3 hours if the thing you're building matters to you. You'll quit after 15 minutes on a fake todo app. Choose your projects like your life depends on them, because your learning does.
+      </div>
+    </div>
+
+    <div class="strategy" data-num="6">
+      <div class="st-title">The 2-Minute Teach-Back Rule</div>
+      <div class="st-subtitle">Retention Hack · Feynman Technique Applied</div>
+      <div class="st-body">
+        Every evening, <strong>spend 2 minutes writing (not typing) what you learned as if explaining it to a 12-year-old.</strong> No jargon. Simple words. If you can't do it, you don't know it yet — go back. If you can, the knowledge is now yours permanently. This is the Feynman technique. Physicists use it. You should too. The act of translating technical knowledge into plain language forces deep encoding that re-reading never achieves. One page in a notebook per day. After 30 days: a textbook written by you, for you.
+      </div>
+    </div>
+
+    <div class="strategy" data-num="7">
+      <div class="st-title">Find Your "Senior Dev in a Box"</div>
+      <div class="st-subtitle">Leverage · AI-Amplified Learning</div>
+      <div class="st-body">
+        Use AI (like me) as a <strong>Socratic mentor, not an answer machine.</strong> Instead of "write me this code," say: "I'm trying to X. I wrote this. It's not working because of Y. What am I missing in my understanding?" Force the AI to teach you, not do it for you. The code you copy blindly evaporates. The concept you had to explain, question, and reason through becomes muscle memory. The developers who will dominate the next decade are those who use AI to amplify their understanding, not replace it.
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>// 30-Day Code Mastery · Built for results · Zero fluff</span>
+  </div>
+
+</div>
+
+<script>
+  function showSection(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function togglePhase(header) {
+    const phase = header.parentElement;
+    phase.classList.toggle('open');
+  }
+</script>
+</body>
+</html>
